@@ -1,0 +1,235 @@
+:root {
+  --paper: #efe9dc;
+  --paper-line: #cdc3a8;
+  --ink: #1f2a44;
+  --ink-soft: #4c5670;
+  --wax: #8b2e2e;
+  --settled: #4b6b4e;
+  --font-display: 'Source Serif 4', serif;
+  --font-mono: 'Space Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  background-image: repeating-linear-gradient(
+    var(--paper) 0px,
+    var(--paper) 38px,
+    var(--paper-line) 39px
+  );
+  color: var(--ink);
+  font-family: var(--font-display);
+}
+
+#root {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 56px 32px 120px;
+}
+
+.ledger-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 14px;
+  margin-bottom: 8px;
+}
+
+.ledger-title {
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  margin: 0;
+}
+
+.ledger-date {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.ledger-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin-bottom: 32px;
+  letter-spacing: 0.04em;
+}
+
+.entry-form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 36px;
+}
+
+.entry-form input[type='text'] {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 17px;
+  padding: 8px 2px;
+  color: var(--ink);
+  outline: none;
+}
+
+.entry-form input[type='text']::placeholder {
+  color: #8b8368;
+  font-style: italic;
+}
+
+.entry-form input[type='text']:focus {
+  border-bottom: 1px solid var(--wax);
+}
+
+.entry-form button {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  padding: 0 18px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.entry-form button:hover {
+  background: var(--wax);
+}
+
+.entry-form button:disabled {
+  background: var(--ink-soft);
+  cursor: default;
+}
+
+.entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 34px 20px 1fr auto;
+  align-items: start;
+  gap: 10px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--paper-line);
+}
+
+.entry-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-soft);
+  padding-top: 3px;
+}
+
+.entry-check {
+  width: 16px;
+  height: 16px;
+  margin-top: 4px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  position: relative;
+}
+
+.entry-check.checked {
+  background: var(--settled);
+  border-color: var(--settled);
+}
+
+.entry-check.checked::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 4px;
+  height: 8px;
+  border-right: 2px solid var(--paper);
+  border-bottom: 2px solid var(--paper);
+  transform: rotate(40deg);
+}
+
+.entry-task {
+  font-size: 17px;
+  line-height: 1.4;
+  padding-top: 1px;
+  word-break: break-word;
+}
+
+.entry.done .entry-task {
+  text-decoration: line-through;
+  text-decoration-color: var(--settled);
+  color: var(--ink-soft);
+}
+
+.entry-stamp {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--settled);
+  border: 1px solid var(--settled);
+  padding: 2px 6px;
+  transform: rotate(-4deg);
+  white-space: nowrap;
+  align-self: center;
+}
+
+.entry-delete {
+  background: none;
+  border: none;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 0 2px;
+  align-self: center;
+  visibility: hidden;
+}
+
+.entry:hover .entry-delete {
+  visibility: visible;
+}
+
+.entry-delete:hover {
+  color: var(--wax);
+}
+
+.empty-state {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-soft);
+  padding: 24px 0;
+  font-style: italic;
+}
+
+.error-banner {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--wax);
+  border: 1px solid var(--wax);
+  padding: 10px 14px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 480px) {
+  #root {
+    padding: 36px 18px 100px;
+  }
+  .ledger-title {
+    font-size: 24px;
+  }
+}
