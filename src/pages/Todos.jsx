@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { supabase } from './supabaseClient'
+import { useActionState, useEffect, useState } from 'react'
+import { supabase } from '../supabaseClient'
+import { useAuth } from '../context/AuthContext'
 
 const todayLabel = () =>
   new Date().toLocaleDateString(undefined, {
@@ -8,44 +9,15 @@ const todayLabel = () =>
     day: 'numeric',
   })
 
-export default function App() {
+export default function Todos() {
+  const { user, signOut } = useAuth()
   const [todos, setTodos] = useState([])
-  const [task, setTask] = useState('')
   const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
 
-
-
   useEffect(() => {
-  fetchTodos()
-
-  const channel = supabase
-    .channel('todos-changes')
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'todos' },
-      (payload) => {
-        if (payload.eventType === 'INSERT') {
-          setTodos((prev) => [...prev, payload.new])
-        }
-        if (payload.eventType === 'UPDATE') {
-          setTodos((prev) =>
-            prev.map((t) => (t.id === payload.new.id ? payload.new : t))
-          )
-        }
-        if (payload.eventType === 'DELETE') {
-          setTodos((prev) => prev.filter((t) => t.id !== payload.old.id))
-        }
-      }
-    )
-    .subscribe()
-
-  return () => {
-    supabase.removeChannel(channel) // cleanup when component unmounts
-  }
+    fetchTodos()
   }, [])
-
 
   async function fetchTodos() {
     setLoading(true)
@@ -59,26 +31,23 @@ export default function App() {
     setLoading(false)
   }
 
-  async function addTodo(e) {
-    e.preventDefault()
-    const value = task.trim()
-    if (!value) return
+  async function addTodoAction(prevState, formData) {
+    const value = formData.get('task')?.toString().trim()
+    if (!value) return null
 
-    setSaving(true)
     const { data, error } = await supabase
       .from('todos')
-      .insert({ task: value })
+      .insert({ task: value, user_id: user.id })
       .select()
       .single()
 
-    if (error) {
-      setError(error.message)
-    } else {
-      setTodos((prev) => [...prev, data])
-      setTask('')
-    }
-    setSaving(false)
+    if (error) setError(error.message)
+    else setTodos((prev) => [...prev, data])
+
+    return null
   }
+
+  const [, formAction, isPending] = useActionState(addTodoAction, null)
 
   async function toggleTodo(todo) {
     const { data, error } = await supabase
@@ -102,29 +71,35 @@ export default function App() {
 
   return (
     <>
-
       <header className="ledger-header">
         <h1 className="ledger-title">The Day's Ledger</h1>
         <span className="ledger-date">{todayLabel()}</span>
       </header>
 
       <div className="ledger-count">
-        {loading
-          ? 'reading the book…'
-          : `${remaining} open · ${todos.length - remaining} settled`}
+        
+        <span>
+          {loading ? 'reading the book…' : `${remaining} open · ${todos.length - remaining} settled`}
+        </span>
+
+        <span className="account-row">
+          {user.email}
+          <button className="signout-link" onClick={signOut}>
+            sign out
+          </button>
+        </span>
       </div>
 
-      
+      {error && <div className="error-banner">{error}</div>}
 
-      <form className="entry-form" onSubmit={addTodo}>
+      <form className="entry-form" action={formAction}>
         <input
           type="text"
+          name="task"
           placeholder="Enter a new line…"
-          value={task}
-          onChange={(e) => setTask(e.target.value)}
-          disabled={saving}
+          disabled={isPending}
         />
-        <button type="submit" disabled={saving || !task.trim()}>
+        <button type="submit" disabled={isPending}>
           Record
         </button>
       </form>
